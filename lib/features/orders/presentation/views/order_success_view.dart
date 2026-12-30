@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sufra_app/features/main_navigation/presentation/main_navigation_view.dart';
-import 'package:sufra_app/features/orders/domain/entities/order_entity.dart';
+import 'package:sufra_app/features/orders/domain/entities/order_receipt_entity.dart';
 
 class OrderSuccessView extends StatelessWidget {
-  final OrderEntity order;
+  final OrderReceiptEntity order;
 
   const OrderSuccessView({super.key, required this.order});
 
@@ -83,7 +83,7 @@ class OrderSuccessView extends StatelessWidget {
                       const SizedBox(height: 14),
                       _infoRow(
                         'الإجمالي',
-                        '${order.total.toStringAsFixed(0)} ر.س',
+                        '${order.total.toStringAsFixed(2)} ر.س',
                       ),
                       const SizedBox(height: 14),
                       _infoRow('حالة الطلب', _statusText(order.status)),

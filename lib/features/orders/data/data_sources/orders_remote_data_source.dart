@@ -3,9 +3,10 @@ import 'package:cloud_functions/cloud_functions.dart';
 
 import '../../domain/entities/order_entity.dart';
 import '../models/order_model.dart';
+import '../models/order_receipt_model.dart';
 
 abstract class OrdersRemoteDataSource {
-  Future<void> createOrder(OrderEntity order);
+  Future<OrderReceiptModel> createOrder(OrderEntity order);
 
   Future<List<OrderModel>> getUserOrders(String userId);
 }
@@ -20,7 +21,7 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
   });
 
   @override
-  Future<void> createOrder(OrderEntity order) async {
+  Future<OrderReceiptModel> createOrder(OrderEntity order) async {
     final callable = functions.httpsCallable('createOrder');
 
     final items = order.items.map((item) {
@@ -31,7 +32,7 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
       };
     }).toList();
 
-    await callable.call({
+    final response = await callable.call({
       'items': items,
       'address': order.address.trim(),
       'deliveryLatitude': order.deliveryLatitude,
@@ -39,6 +40,8 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
       'paymentMethod': order.paymentMethod,
       'branchId': order.branchId,
     });
+
+    return OrderReceiptModel.fromResponse(response.data);
   }
 
   @override

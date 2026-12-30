@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/order_entity.dart';
+import '../../../domain/entities/order_receipt_entity.dart';
 
 sealed class OrdersState extends Equatable {
   const OrdersState();
@@ -18,7 +19,7 @@ class OrdersLoading extends OrdersState {
 }
 
 class OrderCreatedSuccess extends OrdersState {
-  final OrderEntity order;
+  final OrderReceiptEntity order;
 
   const OrderCreatedSuccess(this.order);
 

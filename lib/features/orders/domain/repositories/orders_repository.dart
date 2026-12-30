@@ -1,7 +1,8 @@
 import '../entities/order_entity.dart';
+import '../entities/order_receipt_entity.dart';
 
 abstract class OrdersRepository {
-  Future<void> createOrder(OrderEntity order);
+  Future<OrderReceiptEntity> createOrder(OrderEntity order);
 
   Future<List<OrderEntity>> getUserOrders(String userId);
 }

@@ -21,9 +21,9 @@ class OrdersCubit extends Cubit<OrdersState> {
     emit(const OrdersLoading());
 
     try {
-      await createOrderUseCase(order);
+      final receipt = await createOrderUseCase(order);
 
-      emit(OrderCreatedSuccess(order));
+      emit(OrderCreatedSuccess(receipt));
     } catch (error, stackTrace) {
       if (kDebugMode) {
         debugPrint('Create order error: $error');
