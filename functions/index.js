@@ -360,6 +360,7 @@ exports.createOrder = onCall(async (request) => {
     address,
     ...(hasLatitude ? {deliveryLatitude, deliveryLongitude} : {}),
     paymentMethod,
+    paymentStatus: "unpaid",
     status: "pending",
     createdAt: FieldValue.serverTimestamp(),
     branchId,
