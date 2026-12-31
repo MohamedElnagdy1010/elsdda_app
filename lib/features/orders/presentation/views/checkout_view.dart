@@ -12,7 +12,6 @@ import 'package:sufra_app/features/orders/domain/entities/order_item_entity.dart
 import 'package:sufra_app/features/orders/presentation/cubit/orders/orders_cubit.dart';
 import 'package:sufra_app/features/orders/presentation/cubit/orders/orders_state.dart';
 import 'package:sufra_app/features/orders/presentation/views/order_success_view.dart';
-import 'package:sufra_app/features/payment/presentation/views/paymentDetailsView.dart';
 import 'package:sufra_app/features/branches/domain/entities/branch_entity.dart';
 import 'package:sufra_app/features/branches/presentation/cubit/branches/branches_cubit.dart';
 import 'package:sufra_app/features/branches/presentation/cubit/branches/branches_state.dart';
@@ -27,7 +26,6 @@ class CheckoutView extends StatefulWidget {
 class _CheckoutViewState extends State<CheckoutView> {
   final addressController = TextEditingController();
 
-  String paymentMethod = 'cash';
   String? selectedBranchId;
   LatLng? selectedDeliveryLocation;
 
@@ -266,6 +264,17 @@ class _CheckoutViewState extends State<CheckoutView> {
                                   ),
                                 ],
                                 const SizedBox(height: 12),
+                                TextField(
+                                  controller: addressController,
+                                  enabled: !isLoading,
+                                  textDirection: TextDirection.rtl,
+                                  maxLength: 300,
+                                  decoration: const InputDecoration(
+                                    labelText: 'العنوان التفصيلي',
+                                    hintText: 'الحي، الشارع، رقم المبنى',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
                               ],
                             ),
 
@@ -285,15 +294,15 @@ class _CheckoutViewState extends State<CheckoutView> {
                                   _paymentOption(
                                     title: 'الدفع عند الاستلام',
                                     subtitle: 'ادفع قيمة الطلب عند استلامه',
-                                    value: 'cash',
+                                    selected: true,
                                     icon: Icons.payments_outlined,
                                   ),
                                   const SizedBox(height: 10),
                                   _paymentOption(
                                     title: 'الدفع الإلكتروني',
                                     subtitle:
-                                        'مدى، Visa / Mastercard و Apple Pay',
-                                    value: 'online',
+                                        'غير متاح حاليًا — قريبًا',
+                                    selected: false,
                                     icon: Icons.credit_card_rounded,
                                   ),
                                 ],
@@ -394,9 +403,7 @@ class _CheckoutViewState extends State<CheckoutView> {
                                         ],
                                       )
                                     : Text(
-                                        paymentMethod == 'online'
-                                            ? 'متابعة إلى الدفع'
-                                            : 'تأكيد الطلب',
+                                        'تأكيد الطلب',
                                         style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
@@ -418,21 +425,17 @@ class _CheckoutViewState extends State<CheckoutView> {
   Widget _paymentOption({
     required String title,
     required String subtitle,
-    required String value,
+    required bool selected,
     required IconData icon,
   }) {
-    final isSelected = paymentMethod == value;
+    final isSelected = selected;
 
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          setState(() {
-            paymentMethod = value;
-          });
-        },
+        onTap: null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           width: double.infinity,
@@ -540,11 +543,9 @@ class _CheckoutViewState extends State<CheckoutView> {
     final user = FirebaseAuth.instance.currentUser;
     final cartState = context.read<CartCubit>().state;
     final location = selectedDeliveryLocation;
-    final address = location == null
-        ? ''
-        : 'موقع التوصيل: ${location.latitude.toStringAsFixed(6)}, ${location.longitude.toStringAsFixed(6)}';
+    final address = addressController.text.trim();
 
-    if (selectedDeliveryLocation == null) {
+    if (location == null) {
       _showMessage('من فضلك حدد موقع التوصيل على الخريطة.');
       return;
     }
@@ -590,25 +591,6 @@ class _CheckoutViewState extends State<CheckoutView> {
       return;
     }
 
-    if (paymentMethod == 'online') {
-      final total = cartState.subtotal + deliveryFee;
-
-      if (!mounted) return;
-
-      final paymentSucceeded = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => PaymentDetailsView(amount: total)),
-      );
-
-      if (paymentSucceeded == true && mounted) {
-        _showMessage(
-          'تم الدفع التجريبي بنجاح. سنربط إنشاء الطلب وتأكيد الدفع من الخادم في الخطوة التالية.',
-        );
-      }
-
-      return;
-    }
-
     final items = cartState.items.map(_cartItemToOrderItem).toList();
 
     final order = OrderEntity(
@@ -620,7 +602,7 @@ class _CheckoutViewState extends State<CheckoutView> {
       deliveryFee: deliveryFee,
       total: cartState.subtotal + deliveryFee,
       address: address,
-      deliveryLatitude: location!.latitude,
+      deliveryLatitude: location.latitude,
       deliveryLongitude: location.longitude,
       paymentMethod: 'cash',
       paymentStatus: 'unpaid',
