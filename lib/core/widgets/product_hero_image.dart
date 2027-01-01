@@ -21,6 +21,11 @@ class ProductHeroImage extends StatelessWidget {
   final double width;
   final BorderRadius? borderRadius;
 
+  /// The card's Element remains stable across widget rebuilds. Including the
+  /// product ID also prevents reusing a tag for a different item in a list.
+  static Object tagFor(BuildContext cardContext, String productId) =>
+      (cardContext, productId);
+
   @override
   Widget build(BuildContext context) {
     final image = AppNetworkImage(
@@ -37,8 +42,6 @@ class ProductHeroImage extends StatelessWidget {
     return Hero(
       tag: heroTag!,
       transitionOnUserGestures: true,
-      flightShuttleBuilder: (_, animation, _, _, _) =>
-          FadeTransition(opacity: animation, child: image),
       child: image,
     );
   }

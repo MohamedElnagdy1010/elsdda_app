@@ -23,34 +23,43 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = imageUrl.trim();
-    final Widget child;
-    if (image.startsWith('https://') || image.startsWith('http://')) {
-      child = CachedNetworkImage(
-        imageUrl: image,
-        width: width,
-        height: height,
-        fit: fit,
-        fadeInDuration: const Duration(milliseconds: 220),
-        fadeOutDuration: const Duration(milliseconds: 90),
-        placeholder: (_, _) => _placeholder(loading: true),
-        errorWidget: (_, _, _) => _fallback(),
-      );
-    } else if (image.startsWith('assets/')) {
-      child = _asset(image);
-    } else {
-      child = _fallback();
-    }
+    final provider = providerFor(imageUrl);
+    final child = provider == null
+        ? _fallback()
+        : Image(
+            image: provider,
+            width: width,
+            height: height,
+            fit: fit,
+            frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
+                wasSynchronouslyLoaded || frame != null
+                    ? child
+                    : _fallback(loading: true),
+            errorBuilder: (_, _, _) => _fallback(),
+          );
     return borderRadius == null
         ? child
         : ClipRRect(borderRadius: borderRadius!, child: child);
   }
 
-  Widget _fallback() {
+  /// Both thumbnails and details resolve the same image-cache key, without
+  /// decoding a different thumbnail size or fading in a cached frame.
+  static ImageProvider<Object>? providerFor(String imageUrl) {
+    final image = imageUrl.trim();
+    if (image.startsWith('https://') || image.startsWith('http://')) {
+      return CachedNetworkImageProvider(image);
+    }
+    if (image.startsWith('assets/')) {
+      return AssetImage(image);
+    }
+    return null;
+  }
+
+  Widget _fallback({bool loading = false}) {
     final asset = fallbackAsset?.trim();
     return asset != null && asset.isNotEmpty
         ? _asset(asset)
-        : _placeholder();
+        : _placeholder(loading: loading);
   }
 
   Widget _asset(String name) => Image.asset(

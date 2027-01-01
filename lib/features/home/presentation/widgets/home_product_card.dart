@@ -8,19 +8,26 @@ import 'package:sufra_app/features/products/presentation/views/productDetailsVie
 
 /// Reusable presentation-only card; the existing product details flow is preserved.
 class HomeProductCard extends StatelessWidget {
-  HomeProductCard({
+  const HomeProductCard({
     super.key,
     required this.product,
     this.compact = false,
   });
   final ProductEntity product;
   final bool compact;
-  final Object _heroTag = Object();
 
-  void _open(BuildContext context) => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => ProductDetailsView(product: product, heroTag: _heroTag)),
-  );
+  void _open(BuildContext context) {
+    final heroTag = ProductHeroImage.tagFor(context, product.id);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailsView(
+          product: product,
+          heroTag: heroTag,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +54,11 @@ class HomeProductCard extends StatelessWidget {
             children: [
               ProductHeroImage(
                 imageUrl: product.image,
-                heroTag: _heroTag,
+                heroTag: ProductHeroImage.tagFor(context, product.id),
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: double.infinity,
                 height: 151,
-                              ),
+              ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
@@ -138,11 +145,11 @@ class HomeProductCard extends StatelessWidget {
             children: [
               ProductHeroImage(
                 imageUrl: product.image,
-                heroTag: _heroTag,
+                heroTag: ProductHeroImage.tagFor(context, product.id),
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: 78,
                 height: 78,
-                                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(11),
               ),
               const SizedBox(width: 11),
               Expanded(

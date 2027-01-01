@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sufra_app/core/widgets/app_network_image.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/features/products/presentation/views/productDetailsView.dart';
 
 import '../../../../core/dependency_injection/dependency_injection.dart';
@@ -156,16 +156,8 @@ class AllProductsView extends StatelessWidget {
                           final product = products[index];
 
                           return _ProductCard(
+                            key: ValueKey(product.id),
                             product: product,
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      ProductDetailsView(product: product),
-                                ),
-                              );
-                            },
                           );
                         },
                       );
@@ -185,14 +177,20 @@ class AllProductsView extends StatelessWidget {
 
 class _ProductCard extends StatelessWidget {
   final ProductEntity product;
-  final VoidCallback onTap;
 
-  const _ProductCard({required this.product, required this.onTap});
+  const _ProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = ProductHeroImage.tagFor(context, product.id);
     return InkWell(
-      onTap: onTap,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              ProductDetailsView(product: product, heroTag: heroTag),
+        ),
+      ),
       borderRadius: BorderRadius.circular(15),
       child: Container(
         decoration: BoxDecoration(
@@ -212,12 +210,12 @@ class _ProductCard extends StatelessWidget {
             Expanded(
               child: Stack(
                 children: [
-                  AppNetworkImage(
+                  ProductHeroImage(
+                    heroTag: heroTag,
                     imageUrl: product.image,
                     fallbackAsset: LocalImageMapper.product(product.id),
                     width: double.infinity,
                     height: double.infinity,
-                    fit: BoxFit.cover,
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(15),
                     ),

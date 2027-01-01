@@ -166,7 +166,10 @@ class ProductsView extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      ProductDetailsView(product: product, heroTag: heroTag),
+                                      ProductDetailsView(
+                                        product: product,
+                                        heroTag: heroTag,
+                                      ),
                                 ),
                               );
                             },
@@ -190,9 +193,8 @@ class ProductsView extends StatelessWidget {
 class ProductImageCard extends StatelessWidget {
   final ProductEntity product;
   final void Function(Object heroTag) onTap;
-  final Object heroTag = Object();
 
-  ProductImageCard({
+  const ProductImageCard({
     super.key,
     required this.product,
     required this.onTap,
@@ -200,6 +202,7 @@ class ProductImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = ProductHeroImage.tagFor(context, product.id);
     return GestureDetector(
       onTap: () => onTap(heroTag),
       child: ClipRRect(
