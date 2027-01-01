@@ -71,7 +71,7 @@ class _FoodLiquidRefreshState extends State<FoodLiquidRefresh> {
                             tween: Tween(begin: 0, end: active ? 1 : 0),
                             duration: const Duration(milliseconds: 580),
                             curve: Curves.easeInOutCubic,
-                            builder: (_, value, __) => ClipPath(
+                            builder: (_, value, _) => ClipPath(
                               clipper: _LiquidSurfaceClipper(value),
                               child: const ColoredBox(color: Color(0xFFFFB8A0)),
                             ),

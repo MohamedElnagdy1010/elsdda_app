@@ -10,7 +10,7 @@ void main() {
       home: Scaffold(
         body: FoodLiquidRefresh(
           onRefresh: () async {},
-          child: const ListView(children: [Text('المنتجات')]),
+          child: ListView(children: const [Text('المنتجات')]),
         ),
       ),
     ));

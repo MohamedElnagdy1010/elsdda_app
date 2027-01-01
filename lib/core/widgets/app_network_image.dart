@@ -33,8 +33,8 @@ class AppNetworkImage extends StatelessWidget {
         fit: fit,
         fadeInDuration: const Duration(milliseconds: 220),
         fadeOutDuration: const Duration(milliseconds: 90),
-        placeholder: (_, __) => _placeholder(loading: true),
-        errorWidget: (_, __, ___) => _fallback(),
+        placeholder: (_, _) => _placeholder(loading: true),
+        errorWidget: (_, _, _) => _fallback(),
       );
     } else if (image.startsWith('assets/')) {
       child = _asset(image);
@@ -58,7 +58,7 @@ class AppNetworkImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
-        errorBuilder: (_, __, ___) => _placeholder(),
+        errorBuilder: (_, _, _) => _placeholder(),
       );
 
   Widget _placeholder({bool loading = false}) => Container(

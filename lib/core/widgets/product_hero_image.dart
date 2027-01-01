@@ -14,8 +14,8 @@ class ProductHeroImage extends StatelessWidget {
     this.borderRadius,
   });
 
-  final String imageUrl;
-  final String fallbackAsset;
+  final String? imageUrl;
+  final String? fallbackAsset;
   final Object? heroTag;
   final double height;
   final double width;
@@ -24,7 +24,7 @@ class ProductHeroImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final image = AppNetworkImage(
-      imageUrl: imageUrl,
+      imageUrl: imageUrl ?? '',
       fallbackAsset: fallbackAsset,
       width: width,
       height: height,
@@ -37,7 +37,7 @@ class ProductHeroImage extends StatelessWidget {
     return Hero(
       tag: heroTag!,
       transitionOnUserGestures: true,
-      flightShuttleBuilder: (_, animation, __, ___, ____) =>
+      flightShuttleBuilder: (_, animation, _, _, _) =>
           FadeTransition(opacity: animation, child: image),
       child: image,
     );

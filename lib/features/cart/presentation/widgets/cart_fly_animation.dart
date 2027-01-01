@@ -44,7 +44,7 @@ class CartFlyAnimation {
         child: IgnorePointer(
           child: AnimatedBuilder(
             animation: curve,
-            builder: (_, __) {
+            builder: (_, _) {
             final progress = curve.value;
             final center = Offset.lerp(start, end, progress)!;
             final arc = 55 * 4 * progress * (1 - progress);
@@ -70,7 +70,7 @@ class CartFlyAnimation {
     );
     overlay.insert(entry);
     try {
-      await controller.forward();
+      await controller.forward().orCancel;
     } on TickerCanceled {
       // The route can disappear during the flight.
     } finally {

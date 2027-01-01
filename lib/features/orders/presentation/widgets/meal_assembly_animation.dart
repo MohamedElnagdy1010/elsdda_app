@@ -30,7 +30,7 @@ class _MealAssemblyAnimationState extends State<MealAssemblyAnimation>
     }
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = Curves.easeOutCubic.transform(_controller.value);
         final checked = ((_controller.value - 0.68) / 0.32).clamp(0.0, 1.0);
         return SizedBox(

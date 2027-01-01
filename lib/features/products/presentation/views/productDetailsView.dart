@@ -583,7 +583,7 @@ class _ProductDetailsViewState extends State<ProductDetailsView>
       );
     }
 
-    if (!mounted) return;
+    if (!mounted || !context.mounted) return;
     setState(() => _isAdding = false);
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const CartView()),
