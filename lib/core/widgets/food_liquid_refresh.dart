@@ -31,8 +31,6 @@ class _FoodLiquidRefreshState extends State<FoodLiquidRefresh> {
           onStatusChange: (status) {
             if (mounted) setState(() => _status = status);
           },
-          displacement: 74,
-          edgeOffset: 2,
           child: widget.child,
         ),
         Positioned(
