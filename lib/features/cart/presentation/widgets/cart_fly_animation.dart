@@ -40,25 +40,31 @@ class CartFlyAnimation {
     );
     late final OverlayEntry entry;
     entry = OverlayEntry(
-      builder: (_) => IgnorePointer(
-        child: AnimatedBuilder(
-          animation: curve,
-          builder: (_, __) {
+      builder: (_) => Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: curve,
+            builder: (_, __) {
             final progress = curve.value;
             final center = Offset.lerp(start, end, progress)!;
             final arc = 55 * 4 * progress * (1 - progress);
             final size = 84 - 48 * progress;
-            return Positioned(
-              left: center.dx - size / 2,
-              top: center.dy - size / 2 - arc,
-              width: size,
-              height: size,
-              child: Transform.rotate(
-                angle: progress * 0.18,
-                child: ClipOval(child: image),
-              ),
+            return Stack(
+              children: [
+                Positioned(
+                  left: center.dx - size / 2,
+                  top: center.dy - size / 2 - arc,
+                  width: size,
+                  height: size,
+                  child: Transform.rotate(
+                    angle: progress * 0.18,
+                    child: ClipOval(child: image),
+                  ),
+                ),
+              ],
             );
-          },
+            },
+          ),
         ),
       ),
     );

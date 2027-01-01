@@ -65,17 +65,33 @@ class _FoodLiquidRefreshState extends State<FoodLiquidRefresh> {
                         ),
                       ],
                     ),
-                    child: const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Icon(Icons.lunch_dining_rounded,
-                            size: 30, color: Color(0xFFB60F1A)),
-                        SizedBox(height: 2),
-                        Text('سفرة', style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFB60F1A),
-                        )),
+                        Positioned.fill(
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: active ? 1 : 0),
+                            duration: const Duration(milliseconds: 580),
+                            curve: Curves.easeInOutCubic,
+                            builder: (_, value, __) => ClipPath(
+                              clipper: _LiquidSurfaceClipper(value),
+                              child: const ColoredBox(color: Color(0xFFFFB8A0)),
+                            ),
+                          ),
+                        ),
+                        const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.lunch_dining_rounded,
+                                size: 30, color: Color(0xFFB60F1A)),
+                            SizedBox(height: 2),
+                            Text('سفرة', style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFFB60F1A),
+                            )),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -87,4 +103,28 @@ class _FoodLiquidRefreshState extends State<FoodLiquidRefresh> {
       ],
     );
   }
+}
+
+class _LiquidSurfaceClipper extends CustomClipper<Path> {
+  const _LiquidSurfaceClipper(this.progress);
+
+  final double progress;
+
+  @override
+  Path getClip(Size size) {
+    final top = size.height * (1 - progress * 0.9);
+    return Path()
+      ..moveTo(0, top)
+      ..quadraticBezierTo(size.width * 0.25, top - 9,
+          size.width * 0.5, top)
+      ..quadraticBezierTo(size.width * 0.75, top + 9,
+          size.width, top)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant _LiquidSurfaceClipper oldClipper) =>
+      oldClipper.progress != progress;
 }
