@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:sufra_app/core/dependency_injection/dependency_injection.dart';
-import 'package:sufra_app/core/widgets/app_network_image.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/features/products/domain/entities/product_entity.dart';
 import 'package:sufra_app/features/products/presentation/cubit/products/products_cubit.dart';
 import 'package:sufra_app/features/products/presentation/cubit/products/products_state.dart';
@@ -159,13 +159,14 @@ class ProductsView extends StatelessWidget {
                           final product = products[index];
 
                           return ProductImageCard(
+                            key: ValueKey(product.id),
                             product: product,
-                            onTap: () {
+                            onTap: (heroTag) {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      ProductDetailsView(product: product),
+                                      ProductDetailsView(product: product, heroTag: heroTag),
                                 ),
                               );
                             },
@@ -188,7 +189,8 @@ class ProductsView extends StatelessWidget {
 
 class ProductImageCard extends StatelessWidget {
   final ProductEntity product;
-  final VoidCallback onTap;
+  final void Function(Object heroTag) onTap;
+  final Object heroTag = Object();
 
   const ProductImageCard({
     super.key,
@@ -199,7 +201,7 @@ class ProductImageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () => onTap(heroTag),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
         child: SizedBox(
@@ -208,12 +210,12 @@ class ProductImageCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              AppNetworkImage(
+              ProductHeroImage(
+                heroTag: heroTag,
                 imageUrl: product.image,
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: double.infinity,
                 height: 190,
-                fit: BoxFit.cover,
               ),
 
               // Dark gradient

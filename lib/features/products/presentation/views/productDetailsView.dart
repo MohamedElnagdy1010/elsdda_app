@@ -8,13 +8,14 @@ import 'package:sufra_app/features/favorites/presentation/cubit/favorites_state.
 
 import '../../domain/entities/product_entity.dart';
 import '../../domain/entities/product_option_entity.dart';
-import 'package:sufra_app/core/widgets/app_network_image.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/core/utils/local_image_mapper.dart';
 
 class ProductDetailsView extends StatefulWidget {
   final ProductEntity product;
+  final Object? heroTag;
 
-  const ProductDetailsView({super.key, required this.product});
+  const ProductDetailsView({super.key, required this.product, this.heroTag});
 
   @override
   State<ProductDetailsView> createState() => _ProductDetailsViewState();
@@ -118,12 +119,12 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
         SizedBox(
           width: double.infinity,
           height: 340,
-          child: AppNetworkImage(
+          child: ProductHeroImage(
+            heroTag: widget.heroTag,
             imageUrl: widget.product.image,
             fallbackAsset: LocalImageMapper.product(widget.product.id),
             width: double.infinity,
             height: 340,
-            fit: BoxFit.cover,
           ),
         ),
 

@@ -1,13 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+/// One reusable entry point for remote, bundled, and fallback food imagery.
+/// The mobile cache is managed by cached_network_image / flutter_cache_manager.
 class AppNetworkImage extends StatelessWidget {
-  final String imageUrl;
-  final String? fallbackAsset;
-  final double? width;
-  final double? height;
-  final BoxFit fit;
-  final BorderRadius? borderRadius;
-
   const AppNetworkImage({
     super.key,
     required this.imageUrl,
@@ -18,96 +14,63 @@ class AppNetworkImage extends StatelessWidget {
     this.borderRadius,
   });
 
+  final String imageUrl;
+  final String? fallbackAsset;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final BorderRadius? borderRadius;
+
   @override
   Widget build(BuildContext context) {
     final image = imageUrl.trim();
-
-    Widget child;
-
-    if (_isNetworkImage(image)) {
-      child = Image.network(
-        image,
+    final Widget child;
+    if (image.startsWith('https://') || image.startsWith('http://')) {
+      child = CachedNetworkImage(
+        imageUrl: image,
         width: width,
         height: height,
         fit: fit,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) {
-            return child;
-          }
-
-          return _buildLoading();
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallback();
-        },
+        fadeInDuration: const Duration(milliseconds: 220),
+        fadeOutDuration: const Duration(milliseconds: 90),
+        placeholder: (_, __) => _placeholder(loading: true),
+        errorWidget: (_, __, ___) => _fallback(),
       );
     } else if (image.startsWith('assets/')) {
-      child = _buildAsset(image);
+      child = _asset(image);
     } else {
-      child = _buildFallback();
+      child = _fallback();
     }
-
-    if (borderRadius != null) {
-      return ClipRRect(borderRadius: borderRadius!, child: child);
-    }
-
-    return child;
+    return borderRadius == null
+        ? child
+        : ClipRRect(borderRadius: borderRadius!, child: child);
   }
 
-  bool _isNetworkImage(String image) {
-    return image.startsWith('http://') || image.startsWith('https://');
-  }
-
-  Widget _buildFallback() {
+  Widget _fallback() {
     final asset = fallbackAsset?.trim();
-
-    if (asset != null && asset.isNotEmpty) {
-      return _buildAsset(asset);
-    }
-
-    return _buildPlaceholder();
+    return asset != null && asset.isNotEmpty
+        ? _asset(asset)
+        : _placeholder();
   }
 
-  Widget _buildAsset(String asset) {
-    return Image.asset(
-      asset,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (context, error, stackTrace) {
-        return _buildPlaceholder();
-      },
-    );
-  }
+  Widget _asset(String name) => Image.asset(
+        name,
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (_, __, ___) => _placeholder(),
+      );
 
-  Widget _buildLoading() {
-    return Container(
-      width: width,
-      height: height,
-      color: const Color(0xFFF3F3F3),
-      alignment: Alignment.center,
-      child: const SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: Color(0xFFB60F1A),
+  Widget _placeholder({bool loading = false}) => Container(
+        width: width,
+        height: height,
+        color: const Color(0xFFF8F1EF),
+        alignment: Alignment.center,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: loading ? 0.55 : 1,
+          child: const Icon(Icons.restaurant_rounded,
+              size: 34, color: Color(0xFFB60F1A)),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      width: width,
-      height: height,
-      color: const Color(0xFFF3F3F3),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.restaurant_rounded,
-        size: 32,
-        color: Color(0xFFBDBDBD),
-      ),
-    );
-  }
+      );
 }
