@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sufra_app/core/styles/appColors.dart';
 import 'package:sufra_app/core/utils/local_image_mapper.dart';
-import 'package:sufra_app/core/widgets/app_network_image.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/features/products/domain/entities/product_entity.dart';
 import 'package:sufra_app/features/products/presentation/views/productDetailsView.dart';
 
@@ -16,10 +16,18 @@ class HomeProductCard extends StatelessWidget {
   final ProductEntity product;
   final bool compact;
 
-  void _open(BuildContext context) => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => ProductDetailsView(product: product)),
-  );
+  void _open(BuildContext context) {
+    final heroTag = ProductHeroImage.tagFor(context, product.id);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailsView(
+          product: product,
+          heroTag: heroTag,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +52,12 @@ class HomeProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppNetworkImage(
+              ProductHeroImage(
                 imageUrl: product.image,
+                heroTag: ProductHeroImage.tagFor(context, product.id),
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: double.infinity,
                 height: 151,
-                fit: BoxFit.cover,
               ),
               Expanded(
                 child: Padding(
@@ -135,12 +143,12 @@ class HomeProductCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              AppNetworkImage(
+              ProductHeroImage(
                 imageUrl: product.image,
+                heroTag: ProductHeroImage.tagFor(context, product.id),
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: 78,
                 height: 78,
-                fit: BoxFit.cover,
                 borderRadius: BorderRadius.circular(11),
               ),
               const SizedBox(width: 11),

@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sufra_app/features/cart/presentation/widgets/cart_fly_animation.dart';
+import 'package:sufra_app/features/cart/presentation/views/cart_view.dart';
 
 import 'package:sufra_app/features/cart/presentation/cubit/cart/cart_cubit.dart';
 import 'package:sufra_app/features/favorites/presentation/cubit/favorites_cubit.dart';
@@ -8,19 +10,25 @@ import 'package:sufra_app/features/favorites/presentation/cubit/favorites_state.
 
 import '../../domain/entities/product_entity.dart';
 import '../../domain/entities/product_option_entity.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/core/widgets/app_network_image.dart';
 import 'package:sufra_app/core/utils/local_image_mapper.dart';
 
 class ProductDetailsView extends StatefulWidget {
   final ProductEntity product;
+  final Object? heroTag;
 
-  const ProductDetailsView({super.key, required this.product});
+  const ProductDetailsView({super.key, required this.product, this.heroTag});
 
   @override
   State<ProductDetailsView> createState() => _ProductDetailsViewState();
 }
 
-class _ProductDetailsViewState extends State<ProductDetailsView> {
+class _ProductDetailsViewState extends State<ProductDetailsView>
+    with SingleTickerProviderStateMixin {
+  final GlobalKey _productImageKey = GlobalKey();
+  final GlobalKey _cartButtonKey = GlobalKey();
+  bool _isAdding = false;
   int quantity = 1;
 
   ProductOptionEntity? selectedOption;
@@ -116,14 +124,15 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
     return Stack(
       children: [
         SizedBox(
+          key: _productImageKey,
           width: double.infinity,
           height: 340,
-          child: AppNetworkImage(
+          child: ProductHeroImage(
+            heroTag: widget.heroTag,
             imageUrl: widget.product.image,
             fallbackAsset: LocalImageMapper.product(widget.product.id),
             width: double.infinity,
             height: 340,
-            fit: BoxFit.cover,
           ),
         ),
 
@@ -501,9 +510,7 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
           width: double.infinity,
           height: 58,
           child: ElevatedButton(
-            onPressed: () {
-              _addToCart(context);
-            },
+            onPressed: _isAdding ? null : () => _addToCart(context),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xffB60F1A),
               foregroundColor: Colors.white,
@@ -516,7 +523,7 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                const Icon(Icons.shopping_bag_outlined, size: 23),
+                Icon(key: _cartButtonKey, Icons.shopping_bag_outlined, size: 23),
 
                 const SizedBox(width: 9),
 
@@ -551,29 +558,36 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
     );
   }
 
-  void _addToCart(BuildContext context) {
+  Future<void> _addToCart(BuildContext context) async {
+    if (_isAdding) return;
+    setState(() => _isAdding = true);
     context.read<CartCubit>().addProduct(
       widget.product,
       quantity: quantity,
       selectedOption: selectedOption,
     );
 
-    final optionText = selectedOption != null
-        ? ' - ${selectedOption!.name}'
-        : '';
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'تمت إضافة $quantity من ${widget.product.name}$optionText إلى السلة',
-            textAlign: TextAlign.right,
-          ),
-          duration: const Duration(seconds: 2),
-          behavior: SnackBarBehavior.floating,
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      await CartFlyAnimation.play(
+        context: context,
+        vsync: this,
+        sourceKey: _productImageKey,
+        targetKey: _cartButtonKey,
+        image: AppNetworkImage(
+          imageUrl: widget.product.image,
+          fallbackAsset: LocalImageMapper.product(widget.product.id),
+          width: 84,
+          height: 84,
+          fit: BoxFit.cover,
         ),
       );
+    }
+
+    if (!mounted || !context.mounted) return;
+    setState(() => _isAdding = false);
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const CartView()),
+    );
   }
 
   Future<void> _toggleFavorite(

@@ -1,6 +1,7 @@
 import 'package:sufra_app/features/home/presentation/views/latest_products_view.dart';
 // ignore_for_file: file_names
 import 'package:flutter/material.dart';
+import 'package:sufra_app/core/widgets/food_liquid_refresh.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sufra_app/core/dependency_injection/dependency_injection.dart';
 import 'package:sufra_app/core/styles/appColors.dart';
@@ -51,8 +52,10 @@ class _HomeBody extends StatelessWidget {
         backgroundColor: AppColors.canvas,
         body: SafeArea(
           top: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+          child: FoodLiquidRefresh(
+            onRefresh: () => context.read<ProductsCubit>().loadHomeData(),
+            child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
             padding: const EdgeInsets.only(bottom: 110),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,6 +130,7 @@ class _HomeBody extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         ),

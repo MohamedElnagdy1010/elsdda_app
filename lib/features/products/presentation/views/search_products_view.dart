@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:sufra_app/core/dependency_injection/dependency_injection.dart';
 import 'package:sufra_app/core/utils/local_image_mapper.dart';
-import 'package:sufra_app/core/widgets/app_network_image.dart';
+import 'package:sufra_app/core/widgets/product_hero_image.dart';
 import 'package:sufra_app/features/products/domain/entities/product_entity.dart';
 import 'package:sufra_app/features/products/presentation/cubit/search/search_cubit.dart';
 import 'package:sufra_app/features/products/presentation/cubit/search/search_state.dart';
@@ -248,7 +248,10 @@ class _SearchResults extends StatelessWidget {
             itemCount: state.products.length,
             separatorBuilder: (_, _) => const SizedBox(height: 11),
             itemBuilder: (context, index) {
-              return _ProductSearchCard(product: state.products[index]);
+              return _ProductSearchCard(
+                    key: ValueKey(state.products[index].id),
+                    product: state.products[index],
+                  );
             },
           );
         }
@@ -264,10 +267,11 @@ class _ProductSearchCard extends StatelessWidget {
 
   final ProductEntity product;
 
-  const _ProductSearchCard({required this.product});
+  const _ProductSearchCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = ProductHeroImage.tagFor(context, product.id);
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
@@ -279,7 +283,7 @@ class _ProductSearchCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => ProductDetailsView(product: product),
+              builder: (_) => ProductDetailsView(product: product, heroTag: heroTag),
             ),
           );
         },
@@ -292,12 +296,12 @@ class _ProductSearchCard extends StatelessWidget {
           child: Row(
             textDirection: TextDirection.rtl,
             children: [
-              AppNetworkImage(
+              ProductHeroImage(
+                heroTag: heroTag,
                 imageUrl: product.image,
                 fallbackAsset: LocalImageMapper.product(product.id),
                 width: 94,
                 height: 94,
-                fit: BoxFit.cover,
                 borderRadius: BorderRadius.circular(14),
               ),
               const SizedBox(width: 13),

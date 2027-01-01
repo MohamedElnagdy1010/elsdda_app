@@ -1,13 +1,9 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+/// One reusable entry point for remote, bundled, and fallback food imagery.
+/// The mobile cache is managed by cached_network_image / flutter_cache_manager.
 class AppNetworkImage extends StatelessWidget {
-  final String imageUrl;
-  final String? fallbackAsset;
-  final double? width;
-  final double? height;
-  final BoxFit fit;
-  final BorderRadius? borderRadius;
-
   const AppNetworkImage({
     super.key,
     required this.imageUrl,
@@ -18,96 +14,72 @@ class AppNetworkImage extends StatelessWidget {
     this.borderRadius,
   });
 
+  final String imageUrl;
+  final String? fallbackAsset;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final BorderRadius? borderRadius;
+
   @override
   Widget build(BuildContext context) {
+    final provider = providerFor(imageUrl);
+    final child = provider == null
+        ? _fallback()
+        : Image(
+            image: provider,
+            width: width,
+            height: height,
+            fit: fit,
+            frameBuilder: (_, child, frame, wasSynchronouslyLoaded) =>
+                wasSynchronouslyLoaded || frame != null
+                    ? child
+                    : _fallback(loading: true),
+            errorBuilder: (_, _, _) => _fallback(),
+          );
+    return borderRadius == null
+        ? child
+        : ClipRRect(borderRadius: borderRadius!, child: child);
+  }
+
+  /// Both thumbnails and details resolve the same image-cache key, without
+  /// decoding a different thumbnail size or fading in a cached frame.
+  static ImageProvider<Object>? providerFor(String imageUrl) {
     final image = imageUrl.trim();
+    if (image.startsWith('https://') || image.startsWith('http://')) {
+      return CachedNetworkImageProvider(image);
+    }
+    if (image.startsWith('assets/')) {
+      return AssetImage(image);
+    }
+    return null;
+  }
 
-    Widget child;
+  Widget _fallback({bool loading = false}) {
+    final asset = fallbackAsset?.trim();
+    return asset != null && asset.isNotEmpty
+        ? _asset(asset)
+        : _placeholder(loading: loading);
+  }
 
-    if (_isNetworkImage(image)) {
-      child = Image.network(
-        image,
+  Widget _asset(String name) => Image.asset(
+        name,
         width: width,
         height: height,
         fit: fit,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) {
-            return child;
-          }
-
-          return _buildLoading();
-        },
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallback();
-        },
+        errorBuilder: (_, _, _) => _placeholder(),
       );
-    } else if (image.startsWith('assets/')) {
-      child = _buildAsset(image);
-    } else {
-      child = _buildFallback();
-    }
 
-    if (borderRadius != null) {
-      return ClipRRect(borderRadius: borderRadius!, child: child);
-    }
-
-    return child;
-  }
-
-  bool _isNetworkImage(String image) {
-    return image.startsWith('http://') || image.startsWith('https://');
-  }
-
-  Widget _buildFallback() {
-    final asset = fallbackAsset?.trim();
-
-    if (asset != null && asset.isNotEmpty) {
-      return _buildAsset(asset);
-    }
-
-    return _buildPlaceholder();
-  }
-
-  Widget _buildAsset(String asset) {
-    return Image.asset(
-      asset,
-      width: width,
-      height: height,
-      fit: fit,
-      errorBuilder: (context, error, stackTrace) {
-        return _buildPlaceholder();
-      },
-    );
-  }
-
-  Widget _buildLoading() {
-    return Container(
-      width: width,
-      height: height,
-      color: const Color(0xFFF3F3F3),
-      alignment: Alignment.center,
-      child: const SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: Color(0xFFB60F1A),
+  Widget _placeholder({bool loading = false}) => Container(
+        width: width,
+        height: height,
+        color: const Color(0xFFF8F1EF),
+        alignment: Alignment.center,
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 180),
+          opacity: loading ? 0.55 : 1,
+          child: const Icon(Icons.restaurant_rounded,
+              size: 34, color: Color(0xFFB60F1A)),
         ),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      width: width,
-      height: height,
-      color: const Color(0xFFF3F3F3),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.restaurant_rounded,
-        size: 32,
-        color: Color(0xFFBDBDBD),
-      ),
-    );
-  }
+      );
 }
