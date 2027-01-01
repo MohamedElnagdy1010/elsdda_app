@@ -22,7 +22,8 @@ class _FoodLiquidRefreshState extends State<FoodLiquidRefresh> {
   @override
   Widget build(BuildContext context) {
     final active = _status != null &&
-        _status != RefreshIndicatorStatus.inactive;
+        _status != RefreshIndicatorStatus.done &&
+        _status != RefreshIndicatorStatus.canceled;
     return Stack(
       children: [
         RefreshIndicator.noSpinner(

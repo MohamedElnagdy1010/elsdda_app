@@ -8,7 +8,7 @@ import 'package:sufra_app/features/products/presentation/views/productDetailsVie
 
 /// Reusable presentation-only card; the existing product details flow is preserved.
 class HomeProductCard extends StatelessWidget {
-  const HomeProductCard({
+  HomeProductCard({
     super.key,
     required this.product,
     this.compact = false,

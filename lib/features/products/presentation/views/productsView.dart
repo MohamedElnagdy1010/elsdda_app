@@ -192,7 +192,7 @@ class ProductImageCard extends StatelessWidget {
   final void Function(Object heroTag) onTap;
   final Object heroTag = Object();
 
-  const ProductImageCard({
+  ProductImageCard({
     super.key,
     required this.product,
     required this.onTap,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sufra_app/features/orders/presentation/widgets/meal_assembly_animation.dart';
 import 'package:sufra_app/features/main_navigation/presentation/main_navigation_view.dart';
 import 'package:sufra_app/features/orders/domain/entities/order_receipt_entity.dart';
 
@@ -34,19 +35,7 @@ class OrderSuccessView extends StatelessWidget {
               children: [
                 const Spacer(),
 
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: const Color(0xffB60F1A).withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check_circle,
-                    size: 80,
-                    color: Color(0xffB60F1A),
-                  ),
-                ),
+                const MealAssemblyAnimation(),
 
                 const SizedBox(height: 30),
 
